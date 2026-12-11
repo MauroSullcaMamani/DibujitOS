@@ -1,0 +1,15 @@
+digraph {
+  rankdir=TB;
+  subgraph cluster_guest {
+    label="DibujitOS en QEMU";
+    shell [label="Shell / COM1"];
+    core [label="PCB / TCB / Scheduler / Sincronización"];
+    mem [label="PMM / VMM / Heap / RAMFS / Swap"];
+    hal [label="HAL x86-64 / APIC / Drivers"];
+    shell -> core;
+    shell -> mem;
+    core -> mem -> hal;
+  }
+  monitor [label="Monitor en el anfitrión / FastAPI + React"];
+  hal -> monitor [label="COM2 / NDJSON"];
+}
