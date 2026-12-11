@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -eu
+declare -A binaries=([clang]=CC [ld.lld]=LD [nasm]=NASM [limine]=LIMINE [xorriso]=XORRISO [qemu-system-x86_64]=QEMU)
+declare -a options=()
+for name in "${!binaries[@]}"; do
+    if command -v "$name" >/dev/null; then
+        continue
+    fi
+    for path in /nix/store/*/bin/"$name"; do
+        if [[ -x "$path" ]]; then
+            options+=("${binaries[$name]}=$path")
+            break
+        fi
+    done
+done
+exec make "${options[@]}" "$@"
