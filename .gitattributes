@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+Makefile text eol=lf
+tools/local-make text eol=lf
+*.asm text eol=lf
+*.iso binary
+*.docx binary
+*.pptx binary
