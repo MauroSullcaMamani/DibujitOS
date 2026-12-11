@@ -1,0 +1,1 @@
+digraph { lim [label="Limine: mapa de memoria y CPU"]; bsp [label="BSP: GDT / IDT / PMM / VMM / APIC"]; ap [label="AP: stack, TSS, IDT, LAPIC"]; barrier [label="Barrera: CPU online"]; sched [label="Cola READY global + idle por CPU"]; lim->bsp->ap->barrier->sched; }

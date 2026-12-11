@@ -1,0 +1,1 @@
+digraph { rankdir=LR; T1->T2 [label="mutex B"]; T2->T3 [label="mutex C"]; T3->T1 [label="mutex A"]; }
