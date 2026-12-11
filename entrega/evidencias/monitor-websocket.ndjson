@@ -1,0 +1,16 @@
+{"v": 1, "seq": 1, "tick": 20, "cpu": 0, "type": "snapshot", "frames": 64664, "free": 64661, "dropped": 0, "ticks": [20, 20], "edges": []}
+{"v": 1, "seq": 2, "tick": 24, "cpu": 0, "type": "switch", "from": 1, "to": 2}
+{"v": 1, "seq": 3, "tick": 24, "cpu": 0, "type": "switch", "from": 2, "to": 3}
+{"v": 1, "seq": 4, "tick": 24, "cpu": 0, "type": "wait", "from": 3, "to": 2, "active": true}
+{"v": 1, "seq": 5, "tick": 24, "cpu": 0, "type": "switch", "from": 3, "to": 1}
+{"v": 1, "seq": 6, "tick": 24, "cpu": 0, "type": "switch", "from": 1, "to": 2}
+{"v": 1, "seq": 7, "tick": 24, "cpu": 0, "type": "wait", "from": 2, "to": 3, "active": true}
+{"v": 1, "seq": 8, "tick": 24, "cpu": 0, "type": "switch", "from": 2, "to": 1}
+{"v": 1, "seq": 9, "tick": 40, "cpu": 0, "type": "snapshot", "frames": 64664, "free": 64661, "dropped": 0, "ticks": [40, 40], "edges": [[3, 2], [2, 3]]}
+{"v": 1, "seq": 10, "tick": 45, "cpu": 0, "type": "switch", "from": 1, "to": 3}
+{"v": 1, "seq": 11, "tick": 45, "cpu": 0, "type": "wait", "from": 3, "to": 2, "active": false}
+{"v": 1, "seq": 12, "tick": 45, "cpu": 0, "type": "wait", "from": 2, "to": 3, "active": false}
+{"v": 1, "seq": 13, "tick": 45, "cpu": 0, "type": "switch", "from": 3, "to": 1}
+{"v": 1, "seq": 14, "tick": 45, "cpu": 0, "type": "switch", "from": 1, "to": 2}
+{"v": 1, "seq": 15, "tick": 45, "cpu": 0, "type": "switch", "from": 2, "to": 1}
+{"v": 1, "seq": 16, "tick": 60, "cpu": 0, "type": "snapshot", "frames": 64664, "free": 64661, "dropped": 0, "ticks": [60, 60], "edges": []}
