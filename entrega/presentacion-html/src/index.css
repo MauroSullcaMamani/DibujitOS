@@ -1,0 +1,347 @@
+@import "tailwindcss";
+
+/* ============================================================
+   THEME TOKENS
+   Warm paper, dark ink, cobalt accent. The palette is deliberately
+   light so the deck stays legible on a classroom projector.
+   ============================================================ */
+@theme {
+  --color-canvas: #f7f5ef;
+  --color-paper: #fffdf8;
+  --color-ink: #11161c;
+  --color-ink-soft: #4f5b66;
+  --color-muted: #68727d;
+  --color-line: #d9d2c3;
+  --color-cobalt: #36527f;
+  --color-cobalt-soft: #e6ebf4;
+  --color-coral: #b84e36;
+  --color-sage: #5d7358;
+  --color-lime: #d9f29a;
+
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif;
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  --font-accent: "Instrument Serif", serif;
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-ink);
+  }
+
+  button {
+    color: inherit;
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 3px;
+  }
+}
+
+/* ============================================================
+   FIXED 16:9 STAGE
+   Every slide is authored at 1920x1080 and scaled as one canvas.
+   ============================================================ */
+.deck-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #e9e4d8;
+}
+
+.deck-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--color-canvas);
+  box-shadow: 0 30px 120px rgba(17, 22, 28, 0.18);
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--color-canvas);
+}
+
+/* ============================================================
+   ATMOSPHERE
+   Paper grain, a faint technical grid and soft cobalt light.
+   ============================================================ */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: multiply;
+}
+
+.grid-lines {
+  background-image:
+    linear-gradient(to right, rgba(17, 22, 28, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 22, 28, 0.055) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at 50% 50%, black 15%, transparent 80%);
+}
+
+/* ============================================================
+   SURFACES
+   ============================================================ */
+.paper-card {
+  background: var(--color-paper);
+  border: 1px solid rgba(17, 22, 28, 0.12);
+  box-shadow:
+    0 24px 60px rgba(17, 22, 28, 0.1),
+    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+}
+
+.terminal-card {
+  background: #070b10;
+  border: 1px solid rgba(17, 22, 28, 0.22);
+  box-shadow:
+    0 26px 60px rgba(17, 22, 28, 0.22),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+}
+
+.scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 3px,
+    rgba(255, 255, 255, 0.035) 3px 4px
+  );
+}
+
+/* ============================================================
+   TYPE HELPERS
+   ============================================================ */
+.balance {
+  text-wrap: balance;
+}
+
+.pretty {
+  text-wrap: pretty;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.code-line {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+}
+
+/* ============================================================
+   MOTION
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes reveal {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.spin-slow {
+  animation: spin-slow 32s linear infinite;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pulse-dot {
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.flow-dash {
+  stroke-dasharray: 7 9;
+  animation: flow-dash 1.6s linear infinite;
+}
+
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+/* ============================================================
+   CONTROLS
+   ============================================================ */
+.control-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  color: var(--color-ink-soft);
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    transform 0.16s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .control-button:hover {
+    background: rgba(17, 22, 28, 0.07);
+    color: var(--color-ink);
+  }
+}
+
+.control-button:active {
+  transform: scale(0.96);
+}
+
+.control-button[data-active="true"] {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+.kbd {
+  display: inline-flex;
+  min-width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(17, 22, 28, 0.18);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1;
+  color: var(--color-muted);
+}
+
+/* ============================================================
+   SCROLLABLE OVERLAYS
+   ============================================================ */
+.notes-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(17, 22, 28, 0.22) transparent;
+}
+
+.notes-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.notes-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgba(17, 22, 28, 0.2);
+}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print {
+  html,
+  body,
+  #root {
+    width: 1920px;
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+
+  .deck-viewport {
+    position: static;
+    overflow: visible;
+    background: #fff;
+  }
+
+  .deck-stage {
+    position: static;
+    width: auto;
+    height: auto;
+    transform: none !important;
+    box-shadow: none;
+  }
+
+  .slide {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .deck-controls,
+  .deck-progress,
+  .deck-hint,
+  .overview,
+  .notes-panel {
+    display: none !important;
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .spin-slow,
+  .pulse-dot,
+  .flow-dash {
+    animation: none;
+  }
+}

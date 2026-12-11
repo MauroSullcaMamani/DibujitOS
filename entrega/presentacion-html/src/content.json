@@ -1,0 +1,456 @@
+{
+  "meta": {
+    "topLeft": "UNSA · Sistemas Operativos",
+    "location": "Arequipa · 2026",
+    "project": "Proyecto final"
+  },
+  "slides": [
+    {
+      "id": 1,
+      "title": "DIBUJITOS",
+      "subtitle": "Mini sistema operativo educativo x86-64",
+      "script": "Proyecto final",
+      "meta": {
+        "topLeft": "UNSA · Sistemas Operativos",
+        "location": "Arequipa · 2026"
+      },
+      "notes": "Presentar DibujitOS como proyecto final de Sistemas Operativos de la UNSA. La demostración parte de una ISO arrancable y de resultados registrados en QEMU."
+    },
+    {
+      "id": 2,
+      "title": "CONTENIDOS",
+      "subtitle": "De la ISO arrancable a la evidencia experimental",
+      "sections": [
+        {
+          "label": "01 · Arquitectura",
+          "body": "Arranque, núcleo y espacios de ejecución."
+        },
+        {
+          "label": "02 · CPU y concurrencia",
+          "body": "PCB, TCB, planificación y sincronización."
+        },
+        {
+          "label": "03 · Memoria y E/S",
+          "body": "Segmentación, paginación, swap, RAMFS y telemetría."
+        },
+        {
+          "label": "04 · Demostración",
+          "body": "Instalación, casos funcionales y resultados medidos."
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": 3,
+      "title": "EL EQUIPO",
+      "subtitle": "Escuela Profesional de Ingeniería de Sistemas",
+      "names": [
+        "Estrada Arce Sergio Emilio",
+        "Hilacondo Begazo Emanuel David",
+        "Riveros Vilca Alberth Edward",
+        "Sullca Mamani Mauro Snayder",
+        "Yana Huanca Christian Alexander"
+      ],
+      "teacher": "Docente · Mg. Ing. Norman Patrick Harvey Arce",
+      "notes": ""
+    },
+    {
+      "id": 4,
+      "title": "ARRANQUE",
+      "subtitle": "ISO híbrida · consola serie COM1",
+      "items": [
+        {
+          "label": "Firmware y cargador",
+          "body": "BIOS o UEFI inicia Limine."
+        },
+        {
+          "label": "Núcleo x86-64",
+          "body": "Inicializa memoria, CPU y controladores."
+        },
+        {
+          "label": "Shell",
+          "body": "READY y dibujitos> confirman que el invitado está listo."
+        }
+      ],
+      "figure": {
+        "key": "boot",
+        "alt": "Captura del arranque de DibujitOS en QEMU con el banner ASCII, READY y el prompt dibujitos>.",
+        "caption": "Fig. 1. Captura completa del arranque en QEMU.",
+        "variant": "terminal"
+      },
+      "notes": "Mostrar el banner real de DibujitOS. La consola usa UTF-8. La captura proviene de la sesión del grupo."
+    },
+    {
+      "id": 5,
+      "title": "ARQUITECTURA",
+      "subtitle": "Núcleo monolítico organizado en subsistemas",
+      "items": [
+        {
+          "label": "Invitado",
+          "body": "C17 y NASM para ejecución, memoria, RAMFS y controladores."
+        },
+        {
+          "label": "Hardware virtual",
+          "body": "QEMU proporciona CPU, UART e IDE."
+        },
+        {
+          "label": "Anfitrión",
+          "body": "COM2 conecta la telemetría con FastAPI y el panel web."
+        }
+      ],
+      "figure": {
+        "key": "architecture",
+        "alt": "Diagrama de arquitectura de DibujitOS en QEMU, desde la shell y el núcleo hasta el monitor en el anfitrión.",
+        "caption": "Fig. 2. Arquitectura del invitado y enlace al anfitrión.",
+        "variant": "paper"
+      },
+      "notes": "Explicar la separación entre COM1, canal de interacción, y COM2, canal de observabilidad. El diagrama procede del Informe técnico."
+    },
+    {
+      "id": 6,
+      "title": "PROCESOS E HILOS",
+      "subtitle": "PCB, TCB y cambio de contexto",
+      "items": [
+        {
+          "label": "PCB",
+          "body": "Identidad del proceso y raíz de paginación."
+        },
+        {
+          "label": "TCB",
+          "body": "Pila, registros, estado, afinidad y métricas."
+        },
+        {
+          "label": "Observación",
+          "body": "spawn crea un worker; ps permite seguir su TID."
+        }
+      ],
+      "figure": {
+        "key": "processes",
+        "alt": "Captura de la shell mostrando spawn short y la tabla de ps con la tarea en estado EXITED.",
+        "caption": "Fig. 3. Creación y consulta de tareas desde la shell.",
+        "variant": "terminal"
+      },
+      "notes": "El worker de spawn se ejecuta en el núcleo. Ring 3 se muestra aparte. Explicar READY, RUNNING, BLOCKED y EXITED."
+    },
+    {
+      "id": 7,
+      "title": "PLANIFICACIÓN DE CPU",
+      "subtitle": "Cuatro políticas seleccionables desde la shell",
+      "table": {
+        "headers": ["Política", "Selección", "Cuándo cede o cambia"],
+        "rows": [
+          ["RR", "Orden de cola", "Quantum de 5 ticks o cesión"],
+          ["FCFS", "Orden de llegada", "Cede, se bloquea o termina"],
+          ["Prioridad", "Prioridad base + envejecimiento", "Cede, se bloquea o termina"],
+          ["SJF", "Ráfaga declarada más corta", "Cede, se bloquea o termina"]
+        ]
+      },
+      "footnote": "La shell cede la CPU mientras espera entrada; el progreso se verificó también con una sola vCPU.",
+      "notes": "En FCFS, SJF y prioridad no hay expropiación por quantum. La regresión con una vCPU comprueba que el worker termina bajo las cuatro políticas."
+    },
+    {
+      "id": 8,
+      "title": "SINCRONIZACIÓN",
+      "subtitle": "Mutex, semáforos y coordinación del búfer",
+      "items": [
+        {
+          "label": "Exclusión mutua",
+          "body": "Cuatro workers comparten un contador. El mutex protege la actualización."
+        },
+        {
+          "label": "Productor–consumidor",
+          "body": "Los semáforos controlan posiciones libres y elementos disponibles."
+        }
+      ],
+      "stats": [
+        {
+          "value": "800",
+          "label": "Valor final esperado del contador."
+        },
+        {
+          "value": "128",
+          "label": "Elementos consumidos una sola vez en el caso de prueba."
+        }
+      ],
+      "notes": "Mostrar sync demo en la sesión si hay tiempo. Explicar que los dos números son invariantes comprobados por el laboratorio, no métricas de rendimiento."
+    },
+    {
+      "id": 9,
+      "title": "INTERBLOQUEOS",
+      "subtitle": "Detectar un ciclo y recuperar el progreso",
+      "items": [
+        {
+          "label": "Detección",
+          "body": "Dos hilos esperan recursos retenidos por el otro."
+        },
+        {
+          "label": "Recuperación",
+          "body": "Una víctima cooperativa libera su mutex."
+        },
+        {
+          "label": "Confirmación",
+          "body": "El siguiente escaneo informa que no hay ciclo."
+        }
+      ],
+      "figure": {
+        "key": "deadlock",
+        "alt": "Grafo de espera con dos hilos en ciclo y el mismo grafo sin aristas activas después de recuperar.",
+        "caption": "Fig. 4. Grafo de espera antes y después de recuperar.",
+        "variant": "paper"
+      },
+      "notes": "Ejecutar deadlock demo, deadlock scan, deadlock recover y deadlock scan. Los ticks de la figura son los medidos en una corrida específica."
+    },
+    {
+      "id": 10,
+      "title": "MEMORIA PRINCIPAL",
+      "subtitle": "Marcos físicos y heap del núcleo",
+      "items": [
+        {
+          "label": "Asignación física",
+          "body": "Marcos de 4 KiB según el mapa de memoria de arranque."
+        },
+        {
+          "label": "Heap",
+          "body": "Divide y fusiona bloques para reutilizar espacio."
+        },
+        {
+          "label": "Demanda",
+          "body": "memtest provoca un fallo y confirma que el acceso se recupera."
+        }
+      ],
+      "figure": {
+        "key": "memory",
+        "alt": "Captura de memtest con PAGE FAULT y PASS memory en la consola de DibujitOS.",
+        "caption": "Fig. 5. Fallo de página recuperado por el núcleo.",
+        "variant": "terminal"
+      },
+      "notes": "Distinguir marcos físicos de bloques del heap. El fallo mostrado es intencional y forma parte de memtest."
+    },
+    {
+      "id": 11,
+      "title": "PAGINACIÓN Y RING 3",
+      "subtitle": "Separación de espacios y segmentación lógica",
+      "items": [
+        {
+          "label": "Páginas",
+          "body": "Tablas x86-64 de cuatro niveles y mapeos independientes."
+        },
+        {
+          "label": "Segmentos",
+          "body": "Base, longitud y permisos comprobados por software."
+        },
+        {
+          "label": "Excepciones",
+          "body": "userfault termina su tarea y la shell continúa."
+        }
+      ],
+      "figure": {
+        "key": "paging",
+        "alt": "Captura de segtest, userfault y ring3 mostrando accesos rechazados, USER FAULT y la shell todavía disponible.",
+        "caption": "Fig. 6. Límites, permisos y excepción controlada.",
+        "variant": "terminal"
+      },
+      "notes": "Explicar que la segmentación es lógica en modo largo y no un mecanismo de hardware de segmentos variables. La demostración Ring 3 usa programas incorporados."
+    },
+    {
+      "id": 12,
+      "title": "REEMPLAZO DE PÁGINAS",
+      "subtitle": "Clock y FIFO con 16 páginas y 8 marcos",
+      "items": [
+        {
+          "label": "Secuencial",
+          "body": "Ambas políticas registraron 32 fallos."
+        },
+        {
+          "label": "Con localidad",
+          "body": "Clock registró 55 fallos; FIFO, 59."
+        },
+        {
+          "label": "E/S del pager",
+          "body": "Con localidad, Clock hizo 39 lecturas ATA frente a 43 de FIFO."
+        }
+      ],
+      "figure": {
+        "key": "replacement",
+        "alt": "Gráfico de barras de fallos de página para Clock y FIFO en las trazas secuencial y con localidad.",
+        "caption": "Fig. 7. Fallos según la traza y la política.",
+        "variant": "paper"
+      },
+      "notes": "La comparación usa el mismo presupuesto de marcos y verifica los datos recuperados. Presentar el efecto de la localidad sin generalizarlo a otras cargas."
+    },
+    {
+      "id": 13,
+      "title": "RAMFS Y E/S",
+      "subtitle": "Archivos volátiles y dispositivos emulados",
+      "items": [
+        {
+          "label": "Archivos",
+          "body": "Directorios, rutas, descriptores y operaciones de lectura y escritura."
+        },
+        {
+          "label": "/proc",
+          "body": "Entradas virtuales de solo lectura."
+        },
+        {
+          "label": "Dispositivos",
+          "body": "UART para la consola y ATA para el intercambio de páginas."
+        }
+      ],
+      "figure": {
+        "key": "ramfs",
+        "alt": "Captura de la shell con mkdir, write, cat y stat sobre un archivo en RAMFS.",
+        "caption": "Fig. 8. Escritura, lectura y consulta en RAMFS.",
+        "variant": "terminal"
+      },
+      "notes": "Demostrar mkdir, write, stat y cat. Los archivos de RAMFS desaparecen al reiniciar. El disco de intercambio no es el almacenamiento del sistema de archivos."
+    },
+    {
+      "id": 14,
+      "title": "TELEMETRÍA",
+      "subtitle": "Del núcleo al panel web",
+      "flow": [
+        {
+          "label": "Núcleo",
+          "body": "Cambios de contexto y aristas de espera"
+        },
+        {
+          "label": "COM2",
+          "body": "Eventos NDJSON con secuencia y tick"
+        },
+        {
+          "label": "FastAPI",
+          "body": "Validación y publicación por WebSocket"
+        },
+        {
+          "label": "Panel",
+          "body": "Línea temporal por CPU y grafo de espera"
+        }
+      ],
+      "footnote": "COM1 conserva la sesión de usuario mientras COM2 transporta las mediciones.",
+      "notes": "Los snapshots incluyen el grafo activo completo. La prueba de integración confirmó que aparece el ciclo y luego desaparece mediante el puente real."
+    },
+    {
+      "id": 15,
+      "title": "INSTALACIÓN Y USO",
+      "subtitle": "Dos rutas para iniciar la ISO",
+      "items": [
+        {
+          "label": "Linux con Nix",
+          "body": "nix develop → make iso → make run SMP=4 RAM=256M SWAP=1"
+        },
+        {
+          "label": "Windows desde CMD",
+          "body": "Cambiar a UTF-8 con chcp 65001; ejecutar QEMU con la ISO y la consola serie."
+        },
+        {
+          "label": "Indicador de arranque",
+          "body": "Esperar READY y dibujitos> antes de ejecutar comandos."
+        },
+        {
+          "label": "Salir del invitado",
+          "body": "Ejecutar shutdown. Los archivos de RAMFS se pierden al reiniciar."
+        }
+      ],
+      "notes": "El Manual de instalación y uso contiene las órdenes completas de Linux y CMD. SWAP=1 conecta el disco de laboratorio en Linux."
+    },
+    {
+      "id": 16,
+      "title": "DEMOSTRACIÓN EN VIVO",
+      "subtitle": "Secuencia de comandos para la sustentación",
+      "commands": [
+        {
+          "label": "CPU",
+          "body": "cpuinfo → schedbench"
+        },
+        {
+          "label": "Memoria",
+          "body": "segtest → userfault → swapbench"
+        },
+        {
+          "label": "Recuperación",
+          "body": "deadlock demo → scan → recover"
+        }
+      ],
+      "figure": {
+        "key": "help",
+        "alt": "Captura del catálogo de comandos de la shell de DibujitOS.",
+        "caption": "Fig. 9. Catálogo de comandos de la shell.",
+        "variant": "terminal"
+      },
+      "notes": "Antes de swapbench, comprobar que el disco IDE de laboratorio está conectado. Tras deadlock recover, repetir scan para confirmar que desapareció el ciclo."
+    },
+    {
+      "id": 17,
+      "title": "MATRIZ DE VALIDACIÓN",
+      "subtitle": "QEMU 11.1.2 · TCG · 256 MiB",
+      "table": {
+        "headers": ["Firmware", "vCPU", "Resultado", "Registro"],
+        "rows": [
+          ["BIOS", "1", "PASS", "smoke-1cpu.log"],
+          ["BIOS", "2", "PASS", "smoke-2cpu.log"],
+          ["BIOS", "4", "PASS", "smoke-4cpu.log"],
+          ["UEFI (EDK II)", "2", "PASS", "uefi/smoke-2cpu.log"]
+        ]
+      },
+      "footnote": "Validaciones adicionales: truncado y rutas del VFS, detección y recuperación por COM2, compilación del panel.",
+      "notes": "Cada caso verifica el arranque y los comandos de subsistemas. La prueba UEFI usa la misma ISO. Los resultados auditables están en build/evidence/."
+    },
+    {
+      "id": 18,
+      "title": "EXPERIMENTO DE CPU",
+      "subtitle": "Misma carga de tres tareas con afinidad a CPU 0",
+      "items": [
+        {
+          "label": "Ráfagas",
+          "body": "12, 3 y 7 ticks; prioridades 1, 1 y 4."
+        },
+        {
+          "label": "Espera media",
+          "body": "SJF: 4,33 ticks. FCFS: 9,00 ticks."
+        },
+        {
+          "label": "Respuesta",
+          "body": "La tarea corta inicia en 5 ticks con RR y en 12 con FCFS."
+        }
+      ],
+      "figure": {
+        "key": "cpu",
+        "alt": "Gráfico de barras horizontales del tiempo medio de espera para RR, FCFS, Prioridad y SJF.",
+        "caption": "Fig. 10. Espera media por política medida en el invitado.",
+        "variant": "paper"
+      },
+      "notes": "Distinguir espera acumulada, primera respuesta y retorno. Los datos se reproducen en cpu.csv y se comparan sobre una carga fija."
+    },
+    {
+      "id": 19,
+      "title": "CONCLUSIONES",
+      "subtitle": "Resultados y alcance de DibujitOS",
+      "items": [
+        {
+          "label": "Sistema funcional",
+          "body": "La misma ISO superó la validación BIOS y UEFI en los entornos probados."
+        },
+        {
+          "label": "Decisiones medibles",
+          "body": "La política cambió la espera de CPU y el tráfico ATA con localidad."
+        },
+        {
+          "label": "Alcance educativo",
+          "body": "Segmentación por software, RAMFS volátil y swap acotado al laboratorio."
+        }
+      ],
+      "notes": "Referir a los tres documentos: arquitectura en el Informe técnico, ejecución en el Manual y resultados reproducibles en Pruebas y experimentos."
+    },
+    {
+      "id": 20,
+      "title": "GRACIAS",
+      "subtitle": "DibujitOS · Preguntas y demostración",
+      "script": "Muchas",
+      "meta": {
+        "topLeft": "UNSA · Sistemas Operativos",
+        "location": "Arequipa · 2026"
+      },
+      "notes": "Abrir la ronda de preguntas. Tener a mano la ISO, los CSV y los registros en caso de que pidan comprobar una medición."
+    }
+  ]
+}
