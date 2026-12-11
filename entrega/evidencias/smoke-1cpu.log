@@ -1,0 +1,245 @@
+COMMAND qemu-system-x86_64 -boot d -cdrom build/dibujitos.iso -machine pc,accel=tcg -cpu max -smp 1 -m 256M -display none -monitor none -serial stdio -no-reboot -device isa-debug-exit,iobase=0xf4,iosize=0x04 -drive if=ide,index=0,format=raw,file=/tmp/nix-shell.5IxeWf/tmp_mt7nwg2/swap.raw
+limine: Loading executable `boot():/boot/kernel.elf`...
+DibujitOS x86-64
+BOOT limine
+                         THE BACKYARDIGANS
+                          ⢀⣶⣦⣀⣀⡀⢀⡤⣰⠄   ⠄⡀    ⠌⠕
+                       ⡀⣴⣾⢿⣻⢷⢯⣿⣻⡿⣞⠉  ⠈⠡⡀  ⢀⣠⣴⣶⡿⢷⡶⣶⣄⡀
+                    ⢀⢠⣰⣾⣭⣾⣽⣞⣩⡿⣞⣷⣻⡯⡇     ⠱⣰⡯⣗⣗⢯⢺⣭⣯⡳⣻⣻⠢⡀
+            ⠠⡤⢦⡠⣤ ⢀⣾⣟⣿⣟⣿⣯⣟⣿⣻⣯⣟⣟⣾⣺⡯⠇      ⡗⡯⣳⢕⡽⡱⡕⡴⣻⢵⡻⡽⡵
+            ⠓⠾⣿⡽⣗⠡⣿⣳⣟⣿⡾⡷⣯⢷⣻⣞⣗⣟⣾⣳⣯⠋       ⠈⣞⢜⢵⡱⡣⡗⡝⡎⡗⡻⢝⢽
+               ⠙⣞⢟⡷⡽⣺⣳⢯⢿⢽⣫⣗⡿⣮⢳⣳⣳⠗⡀⡤⡄      ⡸⡻⢦⢫⢑⡪⠬⠬⣨⠬⡮⠋
+               ⠐⡨⡙⢮⣫⢮⣚⠝⠝⠕⠳⢑⣋⡴⡏⡇⡆⡯⢪⣪⢵⡶⡦⡤⡤⣄⡾⣞⢿⢪⢋⢝⢞⣟⢽⡹⡮⡹⣆
+          ⠠⡀⡀  ⣂⠢⢊⢂⠕⠳⡸⡹⣋⣛⡏⡯⣑⢕⡪⡪⡎⣜⡕⣋⢥⠣⡣⡣⡣⡪⣙⢝⢼⢕⣏⢮⢳⡫⣗⢽⣹⡪⣯⡯⣇⡦
+          ⢘⢂⢢  ⢆⢕⠡⣆⣥⡱⡱⡱⡱⡪⡪⡪⡢⡓⣝⢜⢜⠕⡨⢢⣥⣕⠱⡸⢨⠶⣦⢑⠕⡝⣮⢟⣵⡫⣺⢕⢕⡕⢗⣿⢽⣞⡄              ⢀ ⣀
+          ⠈⢆⠆⣃⣀⣥⢦⣥⣯⣛⣨⠪⡪⡪⡪⡪⡪⡪⡪⡣⡫⡊⡪⢐⡙⡢⡚⣘⣨⣊⡚⡩⡰⡡⠣⡳⢝⢞⢜⠆⡫⢰⢝⢎⡪⣯⡛⡕⣆⢆⢖⢄⡄    ⡀ ⢐⣸⣟⣟⣞⡟
+           ⡎⡾⡝⣕⢗⢯⢎⣞⣫⠯⣟⢦⣇⠗⡵⣹⢜⢕⡵⣱⢣⢣⠡⢊⠔⡘⠯⠫⠯⠋⡂⡪⢐⢍⢊⣔⡅⡇⡣⢑⢕⢕⣓⢫⡲⡮⣲⣲⡳⣺⡊⡮⡶⡶⣞⠶⠷⠿⠿⠽⠚⠚⠁
+           ⢘⢜⡜⡎⡏⡮⣚⢏⢙⣷⢕⢟⢬⢿⡩⢚⢭⢎⡮⡊⠑⠑⠱⣁⠎⢌⢌⣊⢌⢊⠔⡸⡜⡲⡑⡢⠊⣐⣴⢟⢆⣪⠞⣻⡺⣝⣺⠼⣕⣞⢽⢱⡓⡝⠮⡳⡦⣠
+            ⠱⡪⡪⡪⡪⡪⡕⡇⡧⡫⡺⣱⢕⢯⣍⡋⡗⠕⠁ ⢀⠔⣡⣟⣧⣵⡾⣮⣾⣿⣮⡘⢔⢨⡢⠃⢣⣱⣱⣻⢮⣻⢵⡫⣞⡳⣞⢕⡞⣕⢗⢕⠁   ⠁⠁
+             ⠱⢱⢑⢎⢆⢇⠇⡇⡏⡎⡆⡔⡵⢙⠍⡊⠃⢀⠄⠕⣰⡯⣷⢽⣺⢯⡷⣿⢯⡿⣿⡌⠧ ⠠⡮⣺⢺⡪⣗⢯⣫⢯⡳⣝⢞⡕⣏⢎⠮⠂
+              ⢣⢣⢣⢣⢪⢊⣊⡪⡊⡎⠊    ⠠⡐⢅⢋⢾⣫⢗⣟⣽⢽⢽⣫⡯⡯⡷⣿⢘⡀⡣⡇⡗⡕⡏⡞⡵⡱⡫⡺⡱⡫⡺⡸⡸
+             ⣀⣻⣸⣱⣱⢕⡵⣢⢇⡦⣠⢀⣀  ⠠⠣⡡⣑⢅⢽⣺⢕⢗⡵⣫⢧⡳⣝⢭⡫⣽⢂⠅⠈⠪⣪⠺⢜⢜⢎⢎⡞⡜⢕⡵⢹⢸⠈
+           ⡨⣑⠽⡽⣺⢷⣝⢵⢓⠗⡏⢞⢞⢭⢎⣎⡆  ⠰⡴⣢⢞⣷⢟⡵⡝⡼⣪⢺⢪⢷⢴⢴⢴⢄  ⢀⠕⡕⢆⢇⠖⡒⣚⡡⡢⣑⣰⢫⢢⡢⣀
+           ⢙⢍⡾⣬⣊⡕⡑⠝⠜⣙⣜⢥⣪⣬⢢⢊⡜   ⠘⠵⡫⠊       ⠈⠵⡳⠝⠁ ⢀⠅⡫⢊⠇⡣⢋⠞⠜⠜⡪⢒⠞⢜⢘⠬⢠⢂⠄
+           ⠕⢼⢹⣫⢞⡻⣝⢞⣞⢯⡫⡯⣳⢝⣕⡊                    ⠠⢂⢃⠎⠔⡑⢜⢐⠕⠍⢌⠪⡰⠡⢃⠕⠌⢆⢖⢕
+          ⠈⠥⠽⠕⠷⠝⠞⠷⠽⡪⠷⠽⠕⠗⡳⠓⡂                    ⡪⡪⡪⢭⢱⢩⡪⣪⢫⢝⡕⣝⢜⡭⡣⣫⢫⢊⠎⡑
+           ⠠⢃⢕⢱⠡⡃⡣⢪⠠⡃⡅⡣⢑⢘⠌                     ⠔⡐⢅⠢⡑⢔⠨⡂⡅⢆⢪⢐⠅⡪⠰⡐⡑⡴⡼⣀
+           ⠈⡢⠪⡐⢕⢘⠌⡢⢑⠔⢌⢂⢣⠡⢃                     ⠈⠪⣒⢺⢰⢒⡲⣒⠦⡣⣒⢖⢣⢳⢹⢹⢹⢹⢘⠊
+            ⡌⠜⢌⠔⠅⡅⡊⢆⢑⠔⢌⠢⡑⢅                        ⠱⠱⣡⡪⡢⠫⡸⠰⡱⡱⣱⢱⠜⡐⠑
+       ⢀⣠⣠⡔⡟⣑⣩⡔⣉⣬⣈⡊⢤⡥⣥⣁⢕⣈⡂                        ⢀⡜⣊⣊⠇     ⣵⢹⢐⠁
+    ⠒⠙⠙⠙⠈⠉⠉  ⠑⠻⠳⢺⠸⠃ ⠃⠟⠜⠛⠟                         ⠛⠞⠟⠜⠃     ⠙⠳⠌⢚⡒⠠
+             PABLO      TYRONE      UNIQUA      TASHA      AUSTIN
+READY
+Escribe help para ver los comandos. Usa Tab para completar.
+dibujitos> help
+DibujitOS · comandos
+
+Ayuda
+  help         man          
+
+Sistema
+  sysinfo      dmesg        cpuinfo      shutdown     reboot       
+
+Procesos y CPU
+  ps           threads      spawn        sched        schedbench   
+  bench        top          
+
+Memoria
+  meminfo      pages        memtest      segtest      userfault    
+  ring3        swapstat     swapbench    swaptest     
+
+Archivos
+  pwd          ls           cd           mkdir        touch        
+  write        stat         cat          rm           
+
+Sincronización
+  sync         deadlock     
+
+man <comando> · <comando> --help · Tab completa comandos y opciones
+dibujitos> HOST observed command completion: help
+man sched
+Uso  sched [rr | fcfs | priority | sjf]
+Consulta o cambia la política de planificación.
+
+Opciones
+  rr          Round Robin con un quantum de cinco ticks.
+  fcfs        Primero en llegar, primero en ejecutar. Sin expropiación por quantum.
+  priority    Prioridad con aumento gradual durante la espera.
+  sjf         Ejecuta primero la ráfaga más corta entre las tareas listas.
+
+  -h, --help   Muestra esta ayuda.
+dibujitos> HOST observed command completion: ma	sched
+deadlock --help
+Uso  deadlock <demo | scan | recover | order>
+Ejecuta el laboratorio de interbloqueo.
+
+Opciones
+  demo        Crea el ciclo controlado de dos mutex y muestra el grafo.
+  scan        Muestra las dependencias entre hilos y detecta ciclos.
+  recover     Despierta a una víctima del laboratorio para que libere su recurso.
+  order       Comprueba que se rechaza un orden de adquisición inválido.
+
+  -h, --help   Muestra esta ayuda.
+dibujitos> HOST observed command completion: deadlock --help
+no-existe
+comando desconocido
+dibujitos> HOST observed command completion: no-existe
+sched fcfs
+sched fcfs
+dibujitos> HOST observed command completion: sched fcfs
+spawn short
+spawn TID=2
+dibujitos> HOST observed command completion: spawn short
+ps
+PID TID CPU STATE TICKS WAIT RESPONSE TURNAROUND NAME
+1 1 0 RUNNING 7 3 0 0 shell
+2 2 0 EXITED 3 0 0 3 worker
+dibujitos> HOST observed command completion: ps
+sched priority
+sched priority
+dibujitos> HOST observed command completion: sched priority
+spawn short
+spawn TID=3
+dibujitos> HOST observed command completion: spawn short
+ps
+PID TID CPU STATE TICKS WAIT RESPONSE TURNAROUND NAME
+1 1 0 RUNNING 10 6 0 0 shell
+3 3 0 EXITED 3 0 0 3 worker
+dibujitos> HOST observed command completion: ps
+sched sjf
+sched sjf
+dibujitos> HOST observed command completion: sched sjf
+spawn short
+spawn TID=4
+dibujitos> HOST observed command completion: spawn short
+ps
+PID TID CPU STATE TICKS WAIT RESPONSE TURNAROUND NAME
+1 1 0 RUNNING 13 9 0 0 shell
+4 4 0 EXITED 3 0 0 3 worker
+dibujitos> HOST observed command completion: ps
+sched rr
+sched rr
+dibujitos> HOST observed command completion: sched rr
+spawn short
+spawn TID=5
+dibujitos> HOST observed command completion: spawn short
+ps
+PID TID CPU STATE TICKS WAIT RESPONSE TURNAROUND NAME
+1 1 0 RUNNING 16 12 0 0 shell
+5 5 0 EXITED 3 0 0 3 worker
+dibujitos> HOST observed command completion: ps
+cpuinfo
+CPU online=1
+CPU 0 ticks=29
+dibujitos> HOST observed command completion: cpuinfo
+spawn
+spawn TID=6
+dibujitos> HOST observed command completion: spawn
+ps
+PID TID CPU STATE TICKS WAIT RESPONSE TURNAROUND NAME
+1 1 0 RUNNING 19 17 0 0 shell
+6 6 0 READY 5 0 0 0 worker
+dibujitos> HOST observed command completion: ps
+mkdir /prueba
+dibujitos> HOST observed command completion: mkdir /prueba
+touch /prueba/log
+dibujitos> HOST observed command completion: touch /prueba/log
+write /prueba/log mensaje-r8
+dibujitos> HOST observed command completion: write /prueba/log mensaje-r8
+cat /prueba/log
+mensaje-r8
+dibujitos> HOST observed command completion: cat /prueba/log
+rm /prueba/log
+dibujitos> HOST observed command completion: rm /prueba/log
+cat /prueba/log
+error 2
+dibujitos> HOST observed command completion: cat /prueba/log
+cat /ruta-inexistente/log
+error 2
+dibujitos> HOST observed command completion: cat /ruta-inexistente/log
+stat /proc/meminfo
+proc read-only; size determined on open
+dibujitos> HOST observed command completion: stat /proc/meminfo
+write /proc/meminfo denied
+error 13
+dibujitos> HOST observed command completion: write /proc/meminfo denied
+memtest
+PAGE FAULT CR2=0xffffc00000001000 error=0x0000000000000002
+PASS memory
+dibujitos> HOST observed command completion: memtest
+segtest
+segment valid -> page mapped
+segment limit rejected
+segment permission rejected
+PASS segments
+dibujitos> HOST observed command completion: segtest
+userfault
+USER FAULT vector=6
+PASS user fault
+dibujitos> HOST observed command completion: userfault
+ring3
+Ring 3: write desde espacio de usuario
+PASS ring3
+dibujitos> HOST observed command completion: ring3
+swaptest
+Clock sequential faults=32 reads=16 writes=16
+PASS swap
+dibujitos> HOST observed command completion: swaptest
+swapbench
+Clock sequential faults=32 reads=16 writes=16
+FIFO sequential faults=32 reads=16 writes=16
+Clock locality faults=55 reads=39 writes=16
+FIFO locality faults=59 reads=43 writes=16
+PASS swapbench
+dibujitos> HOST observed command completion: swapbench
+schedbench
+rr job=1 wait=10 response=0 turnaround=22
+rr job=2 wait=5 response=5 turnaround=8
+rr job=3 wait=13 response=8 turnaround=20
+fcfs job=1 wait=0 response=0 turnaround=12
+fcfs job=2 wait=12 response=12 turnaround=15
+fcfs job=3 wait=15 response=15 turnaround=22
+priority job=1 wait=7 response=7 turnaround=19
+priority job=2 wait=19 response=19 turnaround=22
+priority job=3 wait=0 response=0 turnaround=7
+sjf job=1 wait=10 response=10 turnaround=22
+sjf job=2 wait=0 response=0 turnaround=3
+sjf job=3 wait=3 response=3 turnaround=10
+PASS schedbench
+dibujitos> HOST observed command completion: schedbench
+bench
+workers simultáneos=1 RR preempt PASS
+PASS FCFS order=1,1,2,2
+dibujitos> HOST observed command completion: bench
+sync demo
+mutex total=800 productor-consumidor=128
+PASS sync
+dibujitos> HOST observed command completion: sync demo
+deadlock demo
+31 -> 30
+30 -> 31
+ciclo detectado
+dibujitos> HOST observed command completion: deadlock demo
+deadlock scan
+31 -> 30
+30 -> 31
+ciclo detectado
+dibujitos> HOST observed command completion: deadlock scan
+deadlock order 
+PASS lock order
+dibujitos> HOST observed command completion: de	ord	
+deadlock recover
+PASS deadlock recover
+dibujitos> HOST observed command completion: deadlock recover
+deadlock scan
+sin ciclo
+dibujitos> HOST observed command completion: deadlock scan
+deadlock demo
+33 -> 32
+32 -> 33
+ciclo detectado
+dibujitos> HOST observed command completion: deadlock demo
+deadlock recover
+PASS deadlock recover
+dibujitos> HOST observed command completion: deadlock recover
+HOST PASS smoke 1 CPU
