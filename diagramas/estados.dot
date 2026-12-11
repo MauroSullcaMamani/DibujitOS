@@ -1,0 +1,1 @@
+digraph { rankdir=LR; NEW->READY; READY->RUNNING [label="dispatch"]; RUNNING->READY [label="quantum / yield"]; RUNNING->BLOCKED [label="wait"]; BLOCKED->READY [label="wakeup"]; RUNNING->EXITED [label="exit"]; }

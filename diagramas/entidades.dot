@@ -1,0 +1,1 @@
+digraph { rankdir=LR; node [shape=record]; pcb [label="{PCB|pid / ppid|address space}"]; tcb [label="{TCB|tid / state|saved_rsp / owner}"]; cpu [label="{CPU|current_thread|ticks / idle}"]; as [label="{AddressSpace|page tables}"]; pcb->tcb [label="1 : 1..*"]; pcb->as [label="1 : 1"]; cpu->tcb [label="1 : 0..1"]; }
