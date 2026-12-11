@@ -1,0 +1,1 @@
+digraph { k [label="Kernel: eventos reales / snapshots"]; s [label="COM2 virtual / socket local"]; p [label="Python: parser / buffer acotado"]; w [label="WebSocket / React"]; v [label="CPU / Gantt / memoria / grafo"]; k->s->p->w->v; }
