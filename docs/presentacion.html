@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DibujitOS · Sustentación</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#12252b;color:#f1f7ef;font-family:system-ui,sans-serif}
+section{min-height:100svh;display:grid;align-content:center;gap:1rem;padding:8vh clamp(1.5rem,9vw,10rem);border-bottom:2px solid #79c8a8}
+h1,h2,p,ul{margin:0}h1{font-size:clamp(3rem,9vw,8rem)}h2{font-size:clamp(2rem,5vw,4rem)}
+p,li{font-size:clamp(1rem,2.3vw,1.7rem);line-height:1.55;max-width:40em}li+li{margin-top:.45rem}
+small{font-size:1rem;color:#a7dbc8}code{color:#9ee5bc}nav{position:fixed;bottom:1rem;right:1rem}
+button{font:inherit;color:#12252b;background:#b4ead3;border:0;border-radius:.25rem;padding:.55rem .85rem}
+@media print{@page{size:landscape;margin:0}body{background:white;color:#12252b}small,code{color:#175843}section{height:100vh;break-after:page}nav{display:none}}
+</style>
+<section>
+  <small>UNSA · Sistemas Operativos · 2026-B</small>
+  <h1>DibujitOS</h1>
+  <p>Mini sistema operativo educativo x86-64</p>
+  <p>Mauro · Emanuel · Sergio · Albert · Christian</p>
+</section>
+<section>
+  <h2>Arranque y arquitectura</h2>
+  <ul>
+    <li>QEMU → Limine → núcleo C17 y NASM → shell por COM1.</li>
+    <li>LAPIC e interrupciones por CPU. PCB para identidad y memoria, TCB para ejecución y contexto.</li>
+    <li>Demostración con <code>cpuinfo</code>, <code>spawn short</code> y <code>ps</code>.</li>
+  </ul>
+</section>
+<section>
+  <h2>Quién recibe la CPU</h2>
+  <ul>
+    <li>Round Robin, FCFS, prioridad con envejecimiento y SJF.</li>
+    <li><code>schedbench</code> ejecuta las mismas tres tareas con cada política.</li>
+    <li>Comparar orden, espera, respuesta y retorno en la salida del núcleo.</li>
+  </ul>
+</section>
+<section>
+  <h2>Qué ocurre al acceder a memoria</h2>
+  <ul>
+    <li><code>segtest</code> muestra base y límite, permisos y mapeos distintos de una dirección lineal.</li>
+    <li><code>memtest</code> comprueba coalescencia y recuperación de un fallo de página.</li>
+    <li><code>swapbench</code> compara Clock y FIFO con ocho marcos y dieciséis páginas.</li>
+    <li><code>userfault</code> y <code>ring3</code> muestran que la shell sigue operativa.</li>
+  </ul>
+</section>
+<section>
+  <h2>Archivos y entrada/salida</h2>
+  <ul>
+    <li>RAMFS volátil con rutas, descriptores y entradas virtuales en <code>/proc</code>.</li>
+    <li>Crear un directorio, escribir un archivo y verificarlo con <code>stat</code> y <code>cat</code>.</li>
+    <li>COM1 para interacción, ATA para el pager y COM2 para telemetría.</li>
+  </ul>
+</section>
+<section>
+  <h2>Del bloqueo a la recuperación</h2>
+  <ul>
+    <li><code>sync demo</code> verifica un contador y un búfer productor–consumidor.</li>
+    <li><code>deadlock demo</code> forma un ciclo entre dos hilos y <code>deadlock scan</code> muestra las dependencias.</li>
+    <li><code>deadlock recover</code> cancela cooperativamente una espera y el snapshot confirma que desaparecen las aristas.</li>
+  </ul>
+</section>
+<section>
+  <h2>Evidencias de la implementación</h2>
+  <ul>
+    <li>Matriz QEMU con 1, 2 y 4 vCPU y comprobación de telemetría.</li>
+    <li>Comparar mediciones de CPU y swap a partir de los registros del invitado.</li>
+    <li>Alcance del diseño: programas Ring 3 incorporados, pager de laboratorio y RAMFS volátil.</li>
+  </ul>
+</section>
+<nav aria-label="Navegación"><button id="previous">Anterior</button> <button id="next">Siguiente</button></nav>
+<script>
+const slides = Array.from(document.querySelectorAll("section"));
+function move(delta) {
+  const current = slides.reduce((best, slide, i) =>
+    Math.abs(slide.getBoundingClientRect().top) < Math.abs(slides[best].getBoundingClientRect().top) ? i : best, 0);
+  const target = Math.max(0, Math.min(slides.length - 1, current + delta));
+  slides[target].scrollIntoView();
+}
+document.querySelector("#previous").onclick = () => move(-1);
+document.querySelector("#next").onclick = () => move(1);
+document.addEventListener("keydown", event => {
+  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+    event.preventDefault();
+    move(event.key === "ArrowRight" ? 1 : -1);
+  }
+});
+</script>
+</html>
