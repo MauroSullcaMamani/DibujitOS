@@ -1,0 +1,22 @@
+name: DibujitOS
+on:
+  push:
+  pull_request:
+
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - run: nix develop --command make lint test-host test test-uefi test-monitor monitor-build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dibujitos-iso
+          path: build/dibujitos.iso
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qemu-serial
+          path: build/evidence/
