@@ -1,0 +1,13 @@
+vcpu,policy,trace,faults,disk_reads,disk_writes
+1,Clock,sequential,32,16,16
+1,FIFO,sequential,32,16,16
+1,Clock,locality,55,39,16
+1,FIFO,locality,59,43,16
+2,Clock,sequential,32,16,16
+2,FIFO,sequential,32,16,16
+2,Clock,locality,55,39,16
+2,FIFO,locality,59,43,16
+4,Clock,sequential,32,16,16
+4,FIFO,sequential,32,16,16
+4,Clock,locality,55,39,16
+4,FIFO,locality,59,43,16
